@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b17">
+<meta name="theme-color" content="#F4F5F8">
+<script>try{if(localStorage.getItem("sos_theme")!=="dark")document.documentElement.classList.add("light")}catch(e){document.documentElement.classList.add("light")}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -277,6 +278,104 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(9,14,28,.9
 #boot .lock{max-width:360px;width:calc(100% - 40px);text-align:center;padding:24px}
 #boot .lock .l{width:64px;height:64px;margin:0 auto 8px;display:block}
 #boot .lock input{width:100%;box-sizing:border-box;margin:6px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.7);color:inherit;font:inherit;font-size:16px}
+
+/* ═════════ v5 · light "Command Center" theme (default) ═════════ */
+.light{--bg:#F4F5F8;--bg2:#FFFFFF;--card:#FFFFFF;--card2:#F3F4F6;--line:#E6E8EC;--line2:#D8DCE2;--text:#111827;--muted:#5F6673;--dim:#7B828D;
+  --amber:#E08A12;--amber2:#B45309;--orange:#EA580C;--good:#2E9E5B;--bad:#DC2626;--blue:#2F5FB8;--violet:#6D4ACF;--teal:#0F766E;--pink:#BE185D;--r:14px}
+.light body{background:var(--bg)}
+.light header{background:rgba(244,245,248,.9);border-bottom:1px solid var(--line)}
+.light .card{background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.light input,.light select,.light textarea{background:#fff}
+.light .btn{background:#111827;color:#fff}
+.light .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--line2)}
+.light .btn.good{background:var(--good);color:#fff}
+.light .iconbtn{background:#fff}
+.light .chip{background:#fff}
+.light .chip.exam{border-color:#F5C58A;background:#FFF4E5;color:#8A4B00}.light .chip.exam b{color:#111827}
+.light .now{border-color:#F1D2A6;background:linear-gradient(180deg,#FFF8EE,#fff 70%)}
+.light .now .lbl{color:#B45309}
+.light .k-exam{background:#FDE8E8;color:#9B1C1C}.light .k-mock{background:#EEE8FB;color:#5B34B5}.light .k-practice{background:#E8EEF9;color:#1E3F80}
+.light .k-read{background:#E0F2EF;color:#0F5E57}.light .k-review{background:#FBE7F3;color:#9D1A6B}.light .k-life{background:#EEF0F3;color:#374151}.light .k-deadline{background:#FDF0DC;color:#8A5300}
+.light .tli.now{background:linear-gradient(90deg,#FFF5E6,transparent)}
+.light .ck{background:#fff;color:#fff}.light .tli.done .ck,.light .task.done .ck{color:#fff}
+.light .hb.on{background:#E3F1E8;border-color:#9BD3B0;color:#1E6B3F}
+.light .chips button.on{background:#FDE8E8;border-color:#F19B9B;color:#9B1C1C}
+.light .tl5 span.lo{background:#FDE8E8;color:#9B1C1C}.light .tl5 span.hi{background:#E3F1E8;color:#1E6B3F}
+.light .seg button{background:#fff}.light .seg button.on{background:#111827;border-color:#111827;color:#fff}
+.light .step.cur .c{background:#FFF4E5;color:#B45309}
+.light .pill.good{background:#E3F1E8;color:#1E6B3F}.light .pill.bad{background:#FDE8E8;color:#9B1C1C}.light .pill.amber{background:#FDF0DC;color:#8A5300}.light .pill.blue{background:#E8EEF9;color:#1E3F80}
+.light nav{background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
+.light .nb.on{color:#111827}
+.light .ov{background:rgba(17,24,39,.35)}
+.light .sheet{background:#fff}
+.light #toast{background:#111827;color:#fff;border-color:#111827;box-shadow:0 10px 30px rgba(16,24,40,.18)}
+.light #boot .lock input{background:#fff;border-color:var(--line2)}
+.light .focus{--text:#f1f5f9;--muted:#93a3bd;--card:#0f1729;--card2:#16213a;--line:rgba(148,163,184,.14);--line2:rgba(148,163,184,.24);--amber2:#fbbf24;color:#f1f5f9}
+.light .focus .btn{background:var(--grad);color:#1a1205}.light .focus .btn.ghost{background:var(--card2);color:var(--text);border-color:var(--line2)}
+.light .focus .seg button{background:var(--card2)}.light .focus .seg button.on{background:var(--amber);border-color:var(--amber);color:#1a1205}
+.light .focus input{background:var(--card2)}
+
+/* desktop sidebar */
+.side{display:none}
+@media(min-width:1024px){
+  body{padding-bottom:28px;padding-left:244px}
+  nav{top:0;bottom:0;right:auto;width:244px;border-top:0!important;border-right:1px solid var(--line);background:var(--card)!important;overflow-y:auto;padding:16px 12px}
+  .nwrap{display:none}
+  .side{display:flex;flex-direction:column;gap:2px;min-height:100%}
+  .hbar,main{max-width:1380px}
+  header .logo{display:none}
+  .fpill{bottom:22px}
+}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 12px;font-weight:800;font-size:15.5px}
+.sb-brand svg{width:30px;height:30px}
+.sb-card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--card2);margin-bottom:6px}
+.sb-card b{display:block;font-size:12.5px}.sb-card span{font-size:11.5px;color:var(--muted)}
+.sb-h{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding:12px 10px 4px}
+.sb-i{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--text);opacity:.85;text-align:left}
+.sb-i svg{width:16px;height:16px;flex:none}
+.sb-i:hover{background:var(--card2);opacity:1}
+.sb-i.on{background:var(--card2);font-weight:700;opacity:1}
+.sb-i .n{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#FDF0DC;color:#8A5300}
+.sb-go{margin:10px 2px 4px}.sb-go .btn{width:100%}
+.sb-user{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.sb-user i{width:30px;height:30px;border-radius:50%;background:#DCE6F8;color:#1E3F80;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;flex:none}
+.sb-user b{display:block;font-size:13px}.sb-user span{font-size:11.5px;color:var(--muted)}
+
+/* command center widgets */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1100px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+.kpi{padding:14px 14px 10px;display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;color:inherit}
+.kpi .lb{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:6px}
+.kpi .vv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.kpi .vv b{font-size:clamp(19px,2.2vw,24px);font-weight:800;letter-spacing:-.4px}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap;background:var(--card2);color:var(--muted)}
+.tag.g{background:#E3F1E8;color:#1E6B3F}.tag.r{background:#FDE8E8;color:#9B1C1C}.tag.a{background:#FDF0DC;color:#8A5300}.tag.b{background:#E8EEF9;color:#1E3F80}
+.kpi .sb{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spk{display:flex;align-items:flex-end;gap:3px;height:38px;margin-top:6px}
+.spk i{flex:1;border-radius:2px;min-height:3px;background:var(--line)}
+.kpi .ft{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:12.5px;font-weight:600;color:var(--blue);display:flex;justify-content:space-between}
+.ccrow{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.ccrow{grid-template-columns:repeat(2,minmax(0,1fr))}.ccrow .chart{grid-column:1/-1}}
+@media(min-width:1280px){.ccrow{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr)}.ccrow .chart{grid-column:auto}}
+.chart svg{width:100%;height:auto;display:block}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 2px}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tip{display:flex;gap:16px;flex-wrap:wrap;background:var(--card2);border-radius:10px;padding:8px 12px;font-size:12.5px;margin-top:6px}
+.tip b{font-weight:700}
+.hexes{display:flex;flex-direction:column;align-items:center;padding:12px 0 8px}
+.hexes div{display:flex;margin-top:-5px}
+.hexes i{width:20px;height:23px;margin:0 1px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}
+.lgrow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}.lgrow i{width:9px;height:9px;border-radius:2px;flex:none}.lgrow b{margin-left:auto}
+.lgrow .p{font-size:11px;background:var(--card2);border-radius:6px;padding:1px 6px;color:var(--muted);min-width:34px;text-align:center}
+.coach .hl{background:#111827;color:#fff;border-radius:12px;padding:13px 14px;margin:8px 0 10px}
+.coach .hl .s{font-size:11.5px;color:#C2C8D2;margin-top:3px}
+.coach .hl .btn{background:#fff;color:#111827}
+.ci{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.ci .ic{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800}
+.ci b{display:block;font-size:13px;font-weight:600}.ci span{font-size:11.5px;color:var(--muted)}
+.tdy{display:flex;flex-direction:column;gap:16px}.tdy>*{min-width:0}
+.o1{order:1}.o2{order:2}.o3{order:4}.o4{order:3}
+@media(min-width:1024px){.o3{order:3}.o4{order:4}}
+.m-only{display:block}.d-only{display:none}
+@media(min-width:1024px){.m-only{display:none}.d-only{display:block}}
 </style>
 </head>
 <body>
@@ -297,7 +396,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(9,14,28,.9
 
 <main id="main"></main>
 
-<nav><div class="nwrap" id="nav"></div></nav>
+<nav><div class="side" id="side"></div><div class="nwrap" id="nav"></div></nav>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
@@ -561,6 +660,7 @@ function render(){
   document.getElementById('nav').innerHTML = nav.map(([k, l]) => k === 'focus'
     ? '<div><button class="fab" data-act="openFocus" title="Start a focus block">' + ICONS.focus + '</button></div>'
     : '<button class="nb ' + (TAB === k ? 'on' : '') + '" data-act="tab" data-t="' + k + '">' + ICONS[k] + l + '</button>').join('');
+  document.getElementById('side').innerHTML = sideNav(nx);
   const html = ({today: vToday, plan: vPlan, progress: vProgress, journal: vJournal})[TAB]();
   const m = document.getElementById('main');
   const bw = BK && (BK.backupError || (BK.hoursSince != null && BK.hoursSince > 36) || !BK.lastBackup) ? '<div class="card" style="border-color:rgba(248,113,113,.5);margin-bottom:12px;padding:12px 14px"><b>⚠️ Daily backup needs attention</b><div class="small muted" style="margin-top:4px">' + (BK.backupError ? 'Google Drive permission is missing, so backups can\'t go into your Backups folder.' : BK.lastBackup ? 'Last backup was ' + BK.hoursSince + ' hours ago.' : 'No backup has been made yet.') + ' Your data itself is safe in your Google Sheet.</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="backupFix">Back up now</button><button class="btn ghost sm" data-act="openSettings">Details</button></div></div>' : '';
@@ -568,11 +668,139 @@ function render(){
   render._tab = TAB;
 }
 
+
+/* ═════════ v5 · sidebar + command center ═════════ */
+const SI = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+function sideNav(nx){
+  const t = today(), left = blocks(t).filter(b => b.Done !== 'Yes' && bstatus(b, t) !== 'skip').length;
+  const dl = nx && nx.TargetDate ? daysBetween(t, nx.TargetDate) : null;
+  const it = (act, extra, icon, label, on, n) => '<button class="sb-i' + (on ? ' on' : '') + '" data-act="' + act + '"' + extra + '>' + SI(icon) + label + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  return '<div class="sb-brand"><svg viewBox="0 0 512 512">' + LOGO.replace(/\bLB\b/g, 'SB').replace(/\bLG\b/g, 'SG') + '</svg>Sunil OS</div>' +
+    (nx ? '<div class="sb-card"><b>US CPA · ' + esc(nx.Section) + '</b><span>' + (dl != null && dl >= 0 ? 'Exam in ' + dl + ' day' + (dl === 1 ? '' : 's') + ' · ' + fmtD(nx.TargetDate, {day: 'numeric', month: 'short'}) : 'No exam date set') + '</span></div>' : '') +
+    '<div class="sb-h">TODAY</div>' +
+    it('tab', ' data-t="today"', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', 'Command Center', TAB === 'today', left || '') +
+    it('openFocus', '', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', 'Focus timer') +
+    it('checkin', '', '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', 'Close the day') +
+    '<div class="sb-h">STUDY</div>' +
+    it('tab', ' data-t="plan"', '<path d="M4 19l5-14 6 9 5-6"/>', 'Plan & CPA journey', TAB === 'plan') +
+    it('tab', ' data-t="progress"', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Progress & readiness', TAB === 'progress') +
+    it('mock', '', '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>', 'Log a mock') +
+    it('logError', '', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', 'Log a mistake') +
+    it('miles', '', '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', 'Update Miles data') +
+    '<div class="sb-h">LIFE</div>' +
+    it('tab', ' data-t="journal"', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/>', 'Journal & ideas', TAB === 'journal') +
+    it('social', '', '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', 'Social media log') +
+    it('addTask', '', '<path d="M12 5v14M5 12h14"/>', 'New task') +
+    '<div class="sb-go"><button class="btn" data-act="openFocus">' + ICONS.focus.replace('<svg', '<svg width="13" height="13"') + 'Start focus</button></div>' +
+    '<div style="flex:1"></div>' +
+    it('openSettings', '', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', 'Settings & data') +
+    '<div class="sb-user"><i>' + esc(((S().Name || 'Sunil') + ' ').split(' ').map(w => w[0] || '').join('').slice(0, 2).toUpperCase()) + '</i><div><b>' + esc(S().Name || 'Sunil Panchal') + '</b><span>CPA candidate</span></div></div>';
+}
+let CCV = 'acc', CHI = null;
+function ccTop(){
+  const t = today(), s = S(), R = readiness('FAR') || readiness((nextExam() || {}).Section);
+  const target = num(s.DailyStudyTargetMin) || 120, lim = num(s.SocialLimitMin) || 30;
+  const last = n => Array.from({length: n}, (_, i) => addDays(t, i - n + 1));
+  const d7 = last(7), d14 = last(14);
+  const sm = d14.map(studyMin), wk = sm.slice(7).reduce((a, b) => a + b, 0), pw = sm.slice(0, 7).reduce((a, b) => a + b, 0);
+  const bt = d7.map(d => { const bs = blocks(d).filter(b => d < t || bstatus(b, d) !== 'up'); return {n: bs.length, d: bs.filter(b => b.Done === 'Yes').length}; });
+  const bN = bt.reduce((a, x) => a + x.n, 0), bD = bt.reduce((a, x) => a + x.d, 0);
+  const soc = d7.map(d => { const r = D.Distraction.find(x => x.Date === d) || {}; return num(r.Instagram) + num(r.YouTube); }), socT = soc[6];
+  const bar = (vals, max, col) => '<div class="spk" aria-hidden="true">' + vals.map((v, i) => '<i style="height:' + Math.max(8, Math.round(Math.min(1, v / Math.max(1, max)) * 100)) + '%;' + (v > 0 ? 'background:' + col(v, i) : '') + '"></i>').join('') + '</div>';
+  const kpi = (act, label, val, tag, tcls, sub, spark, link) => '<button class="card kpi" data-act="' + act + '"><div class="lb"><span>' + label + '</span><span aria-hidden="true">···</span></div><div class="vv"><b>' + val + '</b><span class="tag ' + tcls + '">' + tag + '</span></div><div class="sb">' + sub + '</div>' + spark + '<div class="ft"><span>' + link + '</span><span aria-hidden="true">›</span></div></button>';
+  const wkGoal = target * 7, delta = wk - pw;
+  let h = '<div class="kpis">' +
+    kpi('openFocus', 'Study · last 7 days', dur(wk), Math.round(wk / Math.max(1, wkGoal) * 100) + '% of goal', wk >= wkGoal * .8 ? 'g' : wk >= wkGoal * .4 ? 'a' : 'r',
+      (delta >= 0 ? '+' : '−') + dur(Math.abs(delta)) + ' vs previous week · goal ' + dur(target) + '/day', bar(sm, Math.max(target, ...sm), v => v >= target ? '#2E9E5B' : '#2F5FB8'), 'Start a focus block') +
+    kpi('tab" data-t="today', 'Plan blocks ticked · 7 days', bD + ' of ' + bN, bN ? Math.round(bD / bN * 100) + '%' : 'no plan', bN && bD / bN >= .7 ? 'g' : bN && bD / bN >= .4 ? 'a' : 'r',
+      'Ticked blocks count as study time', bar(bt.map(x => x.n ? x.d / x.n : 0), 1, v => v >= .7 ? '#2E9E5B' : '#E8A33D'), 'Tick today’s blocks ↓') +
+    kpi('social', 'Social media today', socT + 'm', 'limit ' + lim + 'm', socT > lim ? 'r' : 'g', soc.filter(v => v > lim).length + ' of 7 days over limit',
+      bar(soc, Math.max(lim * 2, ...soc), v => v > lim ? '#DC2626' : '#2E9E5B'), 'Log Instagram / YouTube');
+  if (R) {
+    const core = R.rows.filter(r => !r.review);
+    h += kpi('tab" data-t="progress', esc(R.sec) + ' readiness', Math.round(R.mAcc) + '% · ' + Math.round(R.sAcc) + '%', 'need ' + R.tM + '/' + R.tS, R.ready ? 'g' : 'b',
+      'MCQ · SIM accuracy · ' + R.flagged + ' flagged', bar(core.map(r => r.ma || 0), 100, v => v >= R.tM ? '#2F5FB8' : '#A9C4EE'), 'See readiness');
+  } else h += kpi('miles', 'Exam readiness', '—', 'no data', '', 'Add your Miles chapter numbers', bar([0, 0, 0, 0, 0, 0, 0], 1, () => ''), 'Update Miles data');
+  h += '</div>';
+  return h + '\u0001<div class="ccrow">' + (R ? ccChart(R) + ccHex(R) : '') + ccCoach(R, {wk, target, bD, bN, socT, lim}) + '</div>';
+}
+function ccChart(R){
+  const rows = R.rows.filter(r => !r.review && r.ma != null), acc = CCV === 'acc';
+  if (rows.length < 2) return '';
+  const fl = r => num(r.MCQAttempted) ? num(r.MCQFlagged) / num(r.MCQAttempted) * 100 : 0;
+  const A = rows.map(r => acc ? r.ma : fl(r)), B = rows.map(r => acc ? (r.sa ?? 0) : r.ma);
+  const lo = Math.max(0, Math.floor(Math.min(...A, ...B) / 10) * 10 - 10), hi = 100, n = rows.length;
+  const X = i => 58 + i * (562 / Math.max(1, n - 1)), Y = v => 222 - (v - lo) / (hi - lo) * 205;
+  const seg = (vs, i, prev) => { const x = X(i), y = Y(vs[i]), px = X(prev), py = Y(vs[prev]), mx = (px + x) / 2; return ' C' + mx.toFixed(1) + ' ' + py.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + y.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1); };
+  const path = vs => 'M' + X(0) + ' ' + Y(vs[0]).toFixed(1) + vs.slice(1).map((_, j) => seg(vs, j + 1, j)).join('');
+  const back = ' L' + X(n - 1) + ' ' + Y(B[n - 1]).toFixed(1) + B.slice(0, -1).map((_, j) => seg(B, n - 2 - j, n - 1 - j)).join('');
+  const weak = rows.reduce((w, r, i) => (r.ma + (r.sa ?? r.ma)) < (rows[w].ma + (rows[w].sa ?? rows[w].ma)) ? i : w, 0);
+  const hiI = CHI != null && CHI < n ? CHI : weak, r = rows[hiI], tY = Y(acc ? R.tM : 30);
+  const grid = [lo, (lo + hi) / 2, hi].map(v => '<line x1="50" x2="632" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="0" y="' + (Y(v) + 4) + '" font-size="14" fill="var(--muted)">' + Math.round(v) + '%</text>').join('');
+  const pts = rows.map((x, i) => '<circle cx="' + X(i) + '" cy="' + Y(A[i]).toFixed(1) + '" r="3.5" fill="#fff" stroke="#2F5FB8" stroke-width="2"/><circle cx="' + X(i) + '" cy="' + Y(B[i]).toFixed(1) + '" r="3.5" fill="#fff" stroke="#E8A33D" stroke-width="2"/><text x="' + X(i) + '" y="250" text-anchor="middle" font-size="14" fill="var(--muted)">' + esc(x.Code) + '</text>' +
+    '<rect x="' + (X(i) - 24) + '" y="8" width="48" height="246" fill="transparent" style="cursor:pointer" data-act="chTip" data-i="' + i + '"><title>' + esc(x.Code) + '</title></rect>').join('');
+  const la = acc ? 'MCQ %' : 'Flagged %', lb = acc ? 'SIM %' : 'MCQ %';
+  return '<div class="card chart"><div class="row between" style="align-items:flex-start"><div><div class="small muted" style="font-weight:600">' + (acc ? 'MCQ vs SIM accuracy · core chapters' : 'Flagged questions vs accuracy') + '</div>' +
+    '<div class="row" style="gap:8px;margin-top:4px"><b style="font-size:22px;letter-spacing:-.4px">' + (acc ? Math.round(R.coreAcc) + '% / ' + Math.round(R.sAcc) + '%' : R.flagged + ' flagged') + '</b><span class="tag ' + (R.ready ? 'g' : 'r') + '">' + (acc ? 'target ' + R.tM + ' / ' + R.tS : 'redo these first') + '</span></div></div>' +
+    '<div class="seg" style="margin:0"><button class="' + (acc ? 'on' : '') + '" data-act="chView" data-v="acc">Accuracy</button><button class="' + (acc ? '' : 'on') + '" data-act="chView" data-v="fl">Flagged</button></div></div>' +
+    '<div class="lg"><span><i style="background:#2F5FB8"></i>' + la + '</span><span><i style="background:#E8A33D"></i>' + lb + '</span><span><i style="background:none;border-top:2px dashed #2E9E5B;border-radius:0;width:14px;height:0"></i>' + (acc ? 'MCQ target ' + R.tM + '%' : 'aim under 30% flagged') + '</span></div>' +
+    '<svg viewBox="0 0 640 256" role="img" aria-label="' + la + ' and ' + lb + ' by chapter">' + grid +
+    '<rect x="' + (X(hiI) - 22) + '" y="10" width="44" height="216" rx="6" fill="rgba(47,95,184,.12)"/>' +
+    '<path d="' + path(A) + back + ' Z" fill="#2F5FB8" opacity=".09"/>' +
+    '<line x1="40" x2="632" y1="' + tY + '" y2="' + tY + '" stroke="#2E9E5B" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<path d="' + path(A) + '" fill="none" stroke="#2F5FB8" stroke-width="2.5"/><path d="' + path(B) + '" fill="none" stroke="#E8A33D" stroke-width="2.5"/>' + pts + '</svg>' +
+    '<div class="tip"><span><b>' + esc(r.Code) + '</b> ' + esc(r.Name) + (hiI === weak ? ' · <span class="bad">weakest</span>' : '') + '</span><span>MCQ <b>' + Math.round(r.ma) + '%</b></span><span>SIM <b>' + (r.sa != null ? Math.round(r.sa) + '%' : '—') + '</b></span><span>Flagged <b>' + num(r.MCQFlagged) + '</b></span></div>' +
+    '<div class="tiny muted" style="margin-top:6px">Tap a chapter to see its numbers.</div></div>';
+}
+function ccHex(R){
+  const ch = D.Chapters.filter(c => c.Section === R.sec), sum = f => ch.reduce((a, c) => a + num(c[f]), 0);
+  const tot = sum('MCQTotal'), att = sum('MCQAttempted'), cor = sum('MCQCorrect'), wr = Math.max(0, att - cor), na = Math.max(0, tot - att);
+  if (!tot) return '';
+  const rowsN = [5, 6, 7, 8, 9, 8, 7, 6, 5], N = 61, cells = [];
+  rowsN.forEach((k, r) => { for (let i = 0; i < k; i++) cells.push({d: Math.hypot(i - (k - 1) / 2, (r - 4) * .87) + ((i * 7 + r * 3) % 5) * .06}); });
+  const nc = Math.round(cor / tot * N), nw = Math.round(wr / tot * N);
+  cells.map((c, i) => i).sort((a, b) => cells[a].d - cells[b].d).forEach((ci, k) => cells[ci].c = k < nc ? '#2F5FB8' : k < nc + nw ? '#A9C4EE' : '');
+  let ix = 0;
+  const pct = v => Math.round(v / tot * 100) + '%', f = n => n.toLocaleString('en-IN');
+  return '<div class="card"><div class="small muted" style="font-weight:600">Question bank coverage</div><div class="tiny muted" style="margin-top:2px">' + esc(R.sec) + ' · ' + f(tot) + ' MCQs · each cell ≈ ' + Math.round(tot / N) + '</div>' +
+    '<div class="hexes" role="img" aria-label="' + f(cor) + ' correct, ' + f(wr) + ' wrong, ' + f(na) + ' not attempted">' + rowsN.map(k => '<div>' + cells.slice(ix, ix += k).map(c => '<i' + (c.c ? ' style="background:' + c.c + '"' : '') + '></i>').join('') + '</div>').join('') + '</div>' +
+    '<div class="lgrow"><i style="background:#2F5FB8"></i>Correct<b>' + f(cor) + '</b><span class="p">' + pct(cor) + '</span></div>' +
+    '<div class="lgrow"><i style="background:#A9C4EE"></i>Wrong — redo these<b>' + f(wr) + '</b><span class="p">' + pct(wr) + '</span></div>' +
+    '<div class="lgrow"><i style="background:var(--line)"></i>Not attempted<b>' + f(na) + '</b><span class="p">' + pct(na) + '</span></div>' +
+    '<button class="link" style="margin-top:8px" data-act="miles">Update from Miles →</button></div>';
+}
+function ccCoach(R, k){
+  const t = today(), items = [];
+  const pastMock = D.Plan.filter(b => b.Date < t && b.Date >= addDays(t, -14) && /mock\s*\d|full 4 hrs/i.test(b.Block)).sort((a, b) => b.Date.localeCompare(a.Date))[0];
+  const nextMock = D.Plan.filter(b => b.Date >= t && /mock\s*\d/i.test(b.Block)).sort((a, b) => a.Date.localeCompare(b.Date))[0];
+  let hl = null;
+  if (pastMock && !D.Mocks.some(m => m.Date >= addDays(pastMock.Date, -1) && m.Date <= addDays(pastMock.Date, 2)))
+    hl = {t: 'Mock ' + ((pastMock.Block.match(/mock\s*(\d+)/i) || [])[1] || '') + ' score not logged', s: fmtD(pastMock.Date) + (nextMock ? ' · next ' + fmtD(nextMock.Date) : ''), act: 'mock', btn: 'Log it'};
+  else if (nextMock) hl = {t: 'Next mock ' + fmtD(nextMock.Date, {weekday: 'short', day: 'numeric', month: 'short'}), s: 'Full 4 hrs, timed · protect the slot', act: 'tab" data-t="plan', btn: 'View'};
+  const missed = D.Plan.filter(b => b.Date < t && b.Date >= addDays(t, -7) && b.Done !== 'Yes' && b.Done !== 'Skip').length;
+  if (R) {
+    const core = R.rows.filter(r => !r.review && r.ma != null);
+    const w = core.slice().sort((a, b) => (a.ma + (a.sa ?? a.ma)) - (b.ma + (b.sa ?? b.ma)))[0], best = core.slice().sort((a, b) => b.ma - a.ma)[0];
+    if (w) items.push(['!', '#FDE8E8', '#9B1C1C', esc(w.Code) + ' is your weakest chapter', Math.round(w.ma) + '% MCQ · ' + (w.sa != null ? Math.round(w.sa) + '% SIM · ' : '') + num(w.MCQFlagged) + ' flagged']);
+    if (best && best.ma >= R.tM) items.push(['✓', '#E3F1E8', '#1E6B3F', esc(best.Code) + ' is exam-ready', Math.round(best.ma) + '% MCQ · keep it warm with 10 Qs a week']);
+  }
+  if (k.wk < k.target * 3) items.push(['◷', '#FDF0DC', '#8A5300', 'Only ' + dur(k.wk) + ' of study counted this week', 'Tick blocks or use the timer so hours count']);
+  if (missed) items.push(['↺', '#FDF0DC', '#8A5300', missed + ' block' + (missed > 1 ? 's' : '') + ' unticked in the last 7 days', 'Done but not ticked? Tick them on those days']);
+  if (k.socT > k.lim) items.push(['📱', '#FDE8E8', '#9B1C1C', 'Social media over limit today', k.socT + ' of ' + k.lim + ' min']);
+  if (BK && !BK.backupError && BK.lastBackup) items.push(['☁', '#E8EEF9', '#1E3F80', 'Backup saved', esc(BK.lastBackup)]);
+  return '<div class="card coach"><div class="row between"><span class="small muted" style="font-weight:600">Coach <span class="tag a">' + items.length + '</span></span><span class="tiny muted">from your own data</span></div>' +
+    (hl ? '<div class="hl"><div class="row between" style="flex-wrap:nowrap"><div><b style="font-size:13.5px">' + esc(hl.t) + '</b><div class="s">' + esc(hl.s) + '</div></div><button class="btn sm" data-act="' + hl.act + '">' + hl.btn + '</button></div></div>' : '') +
+    items.slice(0, 4).map(x => '<div class="ci"><span class="ic" style="background:' + x[1] + ';color:' + x[2] + '">' + x[0] + '</span><div><b>' + x[3] + '</b><span>' + x[4] + '</span></div></div>').join('') + '</div>';
+}
+
 /* ═════════ TODAY: what I'm doing now + my day ═════════ */
 function vToday(){
   const t = today(), viewing = DATE || t, isT = viewing === t;
-  return '<div class="cols"><div class="stack">' + (isT ? nowCard() : '<div class="card row between"><div><div class="sec" style="margin:0">Viewing</div><b>' + fmtD(viewing, {weekday: 'long', day: 'numeric', month: 'long'}) + '</b></div><button class="btn sm" data-act="day" data-d="' + t + '">Back to today</button></div>') +
-    (isT ? tilesCard() : '') + timelineCard(viewing) + '</div><div class="stack">' + habitsCard(viewing) + tasksToday(viewing) + (isT ? closeDayCard() : '') + '</div></div>';
+  if (!isT) return '<div class="cols"><div class="stack"><div class="card row between"><div><div class="sec" style="margin:0">Viewing</div><b>' + fmtD(viewing, {weekday: 'long', day: 'numeric', month: 'long'}) + '</b></div><button class="btn sm" data-act="day" data-d="' + t + '">Back to today</button></div>' +
+    timelineCard(viewing) + '</div><div class="stack">' + habitsCard(viewing) + tasksToday(viewing) + '</div></div>';
+  const [kp, row] = ccTop().split('\u0001');
+  return '<div class="tdy"><div class="m-only o1">' + nowCard() + '</div><div class="o2">' + kp + '</div><div class="o3">' + row + '</div>' +
+    '<div class="cols o4"><div class="stack"><div class="d-only">' + nowCard() + '</div>' + timelineCard(viewing) + '</div><div class="stack">' + habitsCard(viewing) + tasksToday(viewing) + closeDayCard() + '</div></div></div>';
 }
 function nowCard(){
   const t = today(), bs = blocks(t), n = nowMin();
@@ -979,6 +1207,7 @@ function settingsSheet(focus){
     ['WhyCPA', 'My why', 'textarea'], ['PromiseToSelf', 'Promise to myself', 'textarea']];
   const hs = D.Habits.filter(h => h.Active !== 'No').sort((a, b) => num(a.Order) - num(b.Order));
   sheet('<h3>⚙️ Settings & data</h3>' +
+    '<div class="row" style="margin-top:10px"><span class="small muted" style="font-weight:600">Theme</span><div class="seg" style="margin:0"><button class="' + (document.documentElement.classList.contains('light') ? 'on' : '') + '" data-act="theme" data-v="light">Light</button><button class="' + (document.documentElement.classList.contains('light') ? '' : 'on') + '" data-act="theme" data-v="dark">Dark</button></div></div>' +
     '<div class="card" style="margin-top:12px;padding:14px;border-color:rgba(52,211,153,.35)"><b>💾 Where your data lives</b><p class="small muted" style="margin:6px 0 10px">Everything you do here saves automatically, within a second, to a Google Sheet in <b>your own Google Drive</b>. Nothing is stored on this website or anywhere else. Daily backups are copied to a <b>“Sunil OS Backups”</b> folder in the same Drive, and the last 30 are kept.</p><div id="dinfo" class="small muted">Checking…</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn sm" id="bk">Back up now</button><a class="btn ghost sm" id="shl" target="_blank" href="' + esc(D.sheetUrl || '#') + '">Open data sheet ↗</a><button class="btn ghost sm" onclick="lockDevice()">🔒 Lock this device</button></div></div>' +
     '<div class="card" style="margin-top:12px;padding:14px;border-color:rgba(96,165,250,.35)" id="s-cal"><b>📅 Phone alerts for every block</b><p class="small muted" style="margin:6px 0 10px">Your plan is copied to a Google Calendar called <b>“Sunil OS – Plan”</b> (next 21 days). Each block gets an alert at its start time. It re-syncs every hour, and shortly after you edit a block.</p><div id="cinfo" class="small muted"></div>' +
@@ -1131,6 +1360,9 @@ const A = {
   openSettings: d => settingsSheet(d.s),
   delHabit: d => { put('Habits', {ID: d.id, Active: 'No'}, true); settingsSheet('habits'); render(); },
   backupFix: (d, el) => { el.textContent = 'Backing up…'; run('backupNow').then(r => { toast(r && r.fallback ? '⚠️ Saved to My Drive · fix Drive permission (see Settings)' : '✅ Backup saved to your Drive'); checkBackup(); }).catch(e => { el.textContent = 'Back up now'; toast('⚠️ ' + (e.message || e)); }); },
+  chTip: d => { CHI = Number(d.i); render(); },
+  chView: d => { CCV = d.v; CHI = null; render(); },
+  theme: d => { LS.set('sos_theme', d.v); document.documentElement.classList.toggle('light', d.v !== 'dark'); document.querySelector('meta[name=theme-color]').content = d.v === 'dark' ? '#070b17' : '#F4F5F8'; toast(d.v === 'dark' ? 'Dark theme on' : 'Light theme on'); },
   rem: d => run(d.on === '1' ? 'installTriggers' : 'removeTriggers').then(r => toast(r || 'Done')).catch(e => toast('⚠️ ' + (e.message || e))),
   testMail: () => run('morningBrief').then(() => toast('📧 Test email sent')).catch(e => toast('⚠️ ' + (e.message || e))),
   openFocus: d => openFocus(d.id === undefined && (F.run || F.left < F.total) ? undefined : (d.id || null)), fToggle: () => fToggle(), fFinish: () => fFinish(),
