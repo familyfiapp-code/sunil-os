@@ -376,6 +376,19 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(9,14,28,.9
 @media(min-width:1024px){.o3{order:3}.o4{order:4}}
 .m-only{display:block}.d-only{display:none}
 @media(min-width:1024px){.m-only{display:none}.d-only{display:block}}
+.hz{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)} .hz:last-of-type{border-bottom:0}
+.hz-i{font-size:20px;width:28px;text-align:center;flex:none;padding-top:1px}
+.hz.bad b{color:var(--bad)} .hz.wait{opacity:.72}
+.fs{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);cursor:pointer}
+.gc .gl{display:flex;gap:8px;align-items:center;margin-top:5px;flex-wrap:wrap}
+details.parked{margin-top:10px} details.parked summary{cursor:pointer;padding:4px 0}
+.pm{padding:10px 0;border-bottom:1px solid var(--line)}
+.nmt{font-size:12.5px;padding:8px 10px;border-radius:10px;background:rgba(251,113,133,.12);color:var(--bad);margin:0 0 10px}
+.hbw{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
+.hb.risk{border-color:var(--bad);box-shadow:0 0 0 2px rgba(251,113,133,.18)}
+.hb .fb{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--amber);color:#fff;margin-left:2px}
+.hm{font-size:11px;padding:3px 9px;border-radius:999px;border:1px dashed var(--line2);background:none;color:var(--muted);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.light .nmt{background:#FDE8E8;color:#9B1C1C}
 </style>
 </head>
 <body>
@@ -436,7 +449,7 @@ document.getElementById('bootlogo').innerHTML = LOGO.replace(/\bLB\b/g, 'BB').re
 /* ───────── state & helpers ───────── */
 let D = null, TAB = 'today', DATE = null, TASKF = 'upcoming', SAVING = 0, LOADED_AT = 0;
 try { TAB = localStorage.getItem('sos_tab') || 'today'; } catch (e) {}
-const SHEETS = ['Settings','Goals','GoalLog','Tasks','Courses','CPA','StudyLog','Thoughts','Ideas','Distraction','Plan','Chapters','Readiness','Mocks','Habits','HabitLog','DayLog','Milestones','Errors'];
+const SHEETS = ['Settings','Goals','GoalLog','Tasks','Courses','CPA','StudyLog','Thoughts','Ideas','Distraction','Plan','Chapters','Readiness','Mocks','Habits','HabitLog','DayLog','Milestones','Errors','Premortem','Reviews'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => Number(v) || 0;
 const pad = n => String(n).padStart(2, '0');
@@ -687,6 +700,10 @@ function sideNav(nx){
     it('mock', '', '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>', 'Log a mock') +
     it('logError', '', '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>', 'Log a mistake') +
     it('miles', '', '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', 'Update Miles data') +
+    '<div class="sb-h">2027 SYSTEM</div>' +
+    it('tab', ' data-t="plan" data-scroll="horizons"', '<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>', '5 horizons') +
+    it('weekReview', '', '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M8 15l2 2 4-4"/>', 'Weekly review', false, planLive() && !reviewThisWeek() && [0, 1].includes(new Date().getDay()) ? '!' : '') +
+    it('premortem', '', '<path d="M3 20l6-10 4 6 3-4 5 8z"/>', 'Quarter premortem') +
     '<div class="sb-h">LIFE</div>' +
     it('tab', ' data-t="journal"', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/>', 'Journal & ideas', TAB === 'journal') +
     it('social', '', '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', 'Social media log') +
@@ -788,6 +805,7 @@ function ccCoach(R, k){
   if (missed) items.push(['↺', '#FDF0DC', '#8A5300', missed + ' block' + (missed > 1 ? 's' : '') + ' unticked in the last 7 days', 'Done but not ticked? Tick them on those days']);
   if (k.socT > k.lim) items.push(['📱', '#FDE8E8', '#9B1C1C', 'Social media over limit today', k.socT + ' of ' + k.lim + ' min']);
   if (BK && !BK.backupError && BK.lastBackup) items.push(['☁', '#E8EEF9', '#1E3F80', 'Backup saved', esc(BK.lastBackup)]);
+  items.unshift(...hzNudges());
   return '<div class="card coach"><div class="row between"><span class="small muted" style="font-weight:600">Coach <span class="tag a">' + items.length + '</span></span><span class="tiny muted">from your own data</span></div>' +
     (hl ? '<div class="hl"><div class="row between" style="flex-wrap:nowrap"><div><b style="font-size:13.5px">' + esc(hl.t) + '</b><div class="s">' + esc(hl.s) + '</div></div><button class="btn sm" data-act="' + hl.act + '">' + hl.btn + '</button></div></div>' : '') +
     items.slice(0, 4).map(x => '<div class="ci"><span class="ic" style="background:' + x[1] + ';color:' + x[2] + '">' + x[0] + '</span><div><b>' + x[3] + '</b><span>' + x[4] + '</span></div></div>').join('') + '</div>';
@@ -889,7 +907,7 @@ function closeDayCard(){
 
 /* ═════════ PLAN: where I'm going ═════════ */
 function vPlan(){
-  return '<div class="cols"><div class="stack">' + campaignCard() + weekCard() + tasksCard() + '</div><div class="stack">' + journeyCard() + lifeCard() + goalsCard() + coursesCard() + '</div></div>';
+  return '<div class="cols"><div class="stack">' + campaignCard() + weekCard() + tasksCard() + '</div><div class="stack">' + horizonCard() + journeyCard() + lifeCard() + goalsCard() + coursesCard() + '</div></div>';
 }
 function campaignCard(){
   const nx = nextExam(); if (!nx) return '<div class="card"><h2>🎉 All four sections passed</h2></div>';
@@ -1091,7 +1109,7 @@ function socialCard(){
   const t = today(), lim = num(S().SocialLimitMin) || 30, days = [...Array(7)].map((_, i) => addDays(t, i - 6));
   const v = days.map(d => { const r = D.Distraction.find(x => x.Date === d) || {}; return {d, m: num(r.Instagram) + num(r.YouTube), res: num(r.Resisted)}; });
   const mx = Math.max(lim * 1.5, ...v.map(x => x.m)), tot = v.reduce((a, x) => a + x.m, 0), res = v.reduce((a, x) => a + x.res, 0);
-  return '<div class="card"><h2><span class="t">📵 Social media · 7 days</span><button class="link" data-act="social">+ Log</button></h2><div class="bars">' + v.map(x => '<div><span>' + (x.m || '') + '</span><i class="' + (x.m > lim ? 'over' : '') + '" style="height:' + Math.max(3, x.m / mx * 64) + 'px"></i>' + fmtD(x.d, {weekday: 'narrow'}) + '</div>').join('') + '</div>' +
+  return '<div class="card"><h2><span class="t">📵 Social media · 7 days <span class="tiny muted">· cheap dopamine</span></span><button class="link" data-act="social">+ Log</button></h2><div class="bars">' + v.map(x => '<div><span>' + (x.m || '') + '</span><i class="' + (x.m > lim ? 'over' : '') + '" style="height:' + Math.max(3, x.m / mx * 64) + 'px"></i>' + fmtD(x.d, {weekday: 'narrow'}) + '</div>').join('') + '</div>' +
     '<p class="small" style="margin:10px 0 0">' + dur(tot) + ' this week ≈ <b>' + Math.floor(tot / 1.5) + ' MCQs</b> not solved. 💪 Resisted ' + res + ' time' + (res === 1 ? '' : 's') + '.</p></div>';
 }
 function cfoCard(){
@@ -1213,7 +1231,7 @@ function settingsSheet(focus){
     '<div class="card" style="margin-top:12px;padding:14px;border-color:rgba(96,165,250,.35)" id="s-cal"><b>📅 Phone alerts for every block</b><p class="small muted" style="margin:6px 0 10px">Your plan is copied to a Google Calendar called <b>“Sunil OS – Plan”</b> (next 21 days). Each block gets an alert at its start time. It re-syncs every hour, and shortly after you edit a block.</p><div id="cinfo" class="small muted"></div>' +
       '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="calSync">' + (S().CalendarSync === 'on' ? '↻ Sync now' : 'Turn on phone alerts') + '</button></div>' +
       '<details><summary>Show it on your iPhone</summary><ol class="small muted" style="padding-left:18px;margin:8px 0 0;line-height:1.7"><li>iPhone Settings → Calendar → Accounts → add your Google account (skip if already added).</li><li>Open <b>calendar.google.com/calendar/syncselect</b> in Safari, tick <b>Sunil OS – Plan</b>, Save.</li><li>Calendar app → Calendars → make sure “Sunil OS – Plan” is ticked.</li><li>Or install the Google Calendar app: alerts work with no setup.</li></ol></details></div>' +
-    '<div class="sec" style="margin-top:18px" id="s-habits">Daily habits</div>' + hs.map(h => '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(h.Icon) + '</span><span class="grow small">' + esc(h.Name) + '</span><button class="xbtn" data-act="delHabit" data-id="' + h.ID + '">Remove</button></div>').join('') +
+    '<div class="sec" style="margin-top:18px" id="s-habits">Daily habits</div>' + hs.map(h => '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>' + esc(h.Icon) + '</span><span class="grow small">' + esc(h.Name) + (h.Focus === 'Yes' ? ' <span class="tag a">30-day focus</span>' : '') + (h.Mini ? '<div class="tiny muted">½ worst day: ' + esc(h.Mini) + '</div>' : '<div class="tiny bad">no mini version yet</div>') + '</span><button class="xbtn" data-act="editHabit" data-id="' + h.ID + '">Edit</button><button class="xbtn" data-act="delHabit" data-id="' + h.ID + '">Remove</button></div>').join('') +
       '<form class="qadd" data-sub="addHabit"><input name="i" placeholder="🙂" style="width:60px;flex:none" maxlength="4"><input name="t" placeholder="New habit, e.g. 10 pushups"><button class="btn sm">Add</button></form>' +
     '<div class="sec" style="margin-top:18px">Reminders (email)</div><p class="small muted" style="margin:0 0 8px">6:30 AM brief · 9 PM study nudge · 10:45 PM review · Sunday scorecard · 3 AM backup</p>' +
       '<div class="row"><button class="btn sm" data-act="rem" data-on="1">Turn on</button><button class="btn ghost sm" data-act="rem" data-on="0">Turn off</button><button class="btn ghost sm" data-act="testMail">Send test</button></div>' +
@@ -1385,6 +1403,213 @@ function ideaForm(i){ form(i.ID ? 'Edit idea' : 'Capture an idea', [{name: 'Titl
   {name: 'Status', label: 'Stage', type: 'select', options: ['Captured', 'Evaluating', 'In Progress', 'Implemented', 'Dropped'], value: i.Status || 'Captured'}],
   o => { put('Ideas', {ID: i.ID, Date: i.Date || today(), Impact: i.Impact || 'Medium', ...o}); if (o.Status === 'In Progress' && o.NextStep && (!i.ID || i.Status !== 'In Progress')) { put('Tasks', {Title: o.NextStep, Category: 'Idea', Priority: 'Medium', DueDate: today(), Status: 'Pending'}); toast('Next step added to today\'s tasks'); } },
   i.ID ? {onDelete: () => drop('Ideas', i.ID)} : {}); }
+
+/* ═════════ v6 · 5-horizon goal system: Year → Quarter → Month → Week → Day ═════════
+   Year    = goal cards (what · how hard · why · feeling) and fund only 3–5 ("board rule")
+   Quarter = premortem: imagine the quarter failed, name every fear, write an If–Then for each
+   Month   = ONE 30-day focus habit that fixes the biggest premortem fear; then keep / adjust / replace
+   Week    = Sunday 15-min review + "never miss twice"
+   Day     = worst-day mini version of each habit; expensive vs cheap dopamine */
+const PLAN_FROM = () => S().PlanStart || '2026-12-22';             // planning nudges start after the FAR exam
+const planLive = () => today() >= PLAN_FROM();
+const qKey = d => d.slice(0, 4) + '-Q' + Math.ceil(Number(d.slice(5, 7)) / 3);
+const qStart = d => { const q = Math.ceil(Number(d.slice(5, 7)) / 3); return d.slice(0, 4) + '-' + pad(q * 3 - 2) + '-01'; };
+const qEnd = d => { const q = Math.ceil(Number(d.slice(5, 7)) / 3); return dstr(new Date(Number(d.slice(0, 4)), q * 3, 0)); };
+const wkKey = d => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return dstr(x); };   // Monday
+const MAXF = 5;
+const actGoals = () => D.Goals.filter(g => g.Status === 'Active');
+const fundedGoals = () => actGoals().filter(g => g.Funded === 'Yes');
+const hOn = (id, d) => D.HabitLog.some(l => l.Date === d && l.HabitID === id);
+const hMini = (id, d) => D.HabitLog.some(l => l.Date === d && l.HabitID === id && l.Mini === 'Yes');
+const hTracked = id => D.HabitLog.some(l => l.HabitID === id && l.Date >= addDays(today(), -14));
+/* never-miss-twice state for a habit on a day: ok · risk (missed yesterday, today decides) · twice (missed 2 days running) */
+function nmt(h, d){
+  if (hOn(h.ID, d) || !hTracked(h.ID)) return 'ok';
+  const y = addDays(d, -1), y2 = addDays(d, -2);
+  if (!hOn(h.ID, y) && !hOn(h.ID, y2)) return 'twice';
+  return hOn(h.ID, y) ? 'ok' : 'risk';
+}
+const focusHabit = () => D.Habits.find(h => h.Focus === 'Yes' && h.Active !== 'No');
+function focusInfo(h){
+  if (!h || !h.FocusStart) return null;
+  const t = today(), day = daysBetween(h.FocusStart, t) + 1;
+  let kept = 0; for (let i = 0; i < Math.min(day, 30); i++) if (hOn(h.ID, addDays(h.FocusStart, i))) kept++;
+  return {day, kept, pct: Math.round(kept / Math.max(1, Math.min(day, 30)) * 100), due: day >= 30};
+}
+const premQ = () => (D.Premortem || []).filter(p => p.Quarter === qKey(today()));
+const reviewThisWeek = () => (D.Reviews || []).find(r => r.Week === wkKey(today()));
+const DIFF = {Easy: ['b', 'Easy · no change needed → raise it'], Hard: ['g', 'Hard · forces change ✓'], Impossible: ['r', 'Impossible · cut to the first milestone']};
+
+function horizonCard(){
+  const t = today(), fg = fundedGoals(), ag = actGoals(), live = planLive();
+  const pm = premQ(), pmIf = pm.filter(p => p.IfThen).length, fh = focusHabit(), fi = focusInfo(fh), rv = reviewThisWeek();
+  const hs = D.Habits.filter(h => h.Active !== 'No'), risk = hs.filter(h => nmt(h, t) !== 'ok');
+  const notHard = fg.filter(g => g.Difficulty && g.Difficulty !== 'Hard').length, noWhy = fg.filter(g => !g.Why || !g.Feeling).length;
+  const row = (ic, name, state, detail, btn) => '<div class="hz ' + state + '"><span class="hz-i">' + ic + '</span><div class="grow"><div class="row between" style="flex-wrap:nowrap"><b>' + name + '</b><span class="tag ' + ({ok: 'g', todo: 'a', bad: 'r', wait: ''}[state]) + '">' + ({ok: 'on track', todo: 'to do', bad: 'fix', wait: 'from ' + fmtD(PLAN_FROM(), {day: 'numeric', month: 'short'})}[state]) + '</span></div><div class="tiny muted" style="margin-top:2px">' + detail + '</div>' + (btn || '') + '</div></div>';
+  const yState = fg.length >= 3 && fg.length <= MAXF && !notHard && !noWhy ? 'ok' : fg.length > MAXF ? 'bad' : 'todo';
+  const yDet = fg.length ? fg.length + ' of max ' + MAXF + ' goals funded · ' + (ag.length - fg.length) + ' parked' + (notHard ? ' · <span class="bad">' + notHard + ' not “Hard”</span>' : '') + (noWhy ? ' · ' + noWhy + ' missing why/feeling' : '')
+    : ag.length + ' active goals, none funded yet. Write a goal card for each, then fund only 3–5.';
+  const qState = !live ? 'wait' : pm.length >= 3 && pmIf === pm.length ? 'ok' : pm.length ? 'todo' : 'bad';
+  const qDet = pm.length ? pm.length + ' fears named for ' + qKey(t) + ' · ' + pmIf + ' with an If–Then plan' : 'Imagine it is ' + fmtD(qEnd(t), {day: 'numeric', month: 'short'}) + ' and this quarter failed. Why? Name each fear, then plan for it.';
+  const mState = !fh ? (live ? 'bad' : 'wait') : fi && fi.due ? 'todo' : 'ok';
+  const mDet = fh ? esc(fh.Icon || '') + ' <b>' + esc(fh.Name) + '</b> · day ' + Math.min(fi ? fi.day : 1, 30) + '/30 · kept ' + (fi ? fi.kept : 0) + ' days (' + (fi ? fi.pct : 0) + '%)' + (fi && fi.due ? ' · <b>day 30: decide</b>' : '') : 'Pick ONE habit that fixes your biggest premortem fear and run it for 30 days.';
+  const mBtn = fh && fi && fi.due ? '<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm good" data-act="fhDecide" data-v="Keep" data-id="' + fh.ID + '">Keep</button><button class="btn ghost sm" data-act="fhDecide" data-v="Adjust" data-id="' + fh.ID + '">Adjust</button><button class="btn ghost sm" data-act="fhDecide" data-v="Replace" data-id="' + fh.ID + '">Replace</button></div>'
+    : fh ? '<div class="bar" style="margin-top:6px"><i style="width:' + Math.round(Math.min(30, fi ? fi.day : 1) / 30 * 100) + '%"></i></div>' : '';
+  const wState = rv ? 'ok' : !live ? 'wait' : new Date().getDay() === 0 || new Date().getDay() === 1 ? 'bad' : 'todo';
+  const wDet = rv ? 'Reviewed ' + fmtD(String(rv.Created).slice(0, 10)) + (rv.Change ? ' · change: ' + esc(rv.Change) : '') : 'Sunday, 15 min: What did I commit to? What did I miss twice? What changes?';
+  const dState = risk.some(h => nmt(h, t) === 'twice') ? 'bad' : risk.length ? 'todo' : 'ok';
+  const dDet = risk.length ? '<span class="bad">Don’t miss twice:</span> ' + risk.map(h => esc(h.Icon || '') + ' ' + esc(h.Name)).join(', ') + ' · bad day? do the mini version' : 'Every tracked habit is alive. On a bad day, shrink it, never skip it.';
+  return '<div class="card" id="horizons"><h2><span class="t">🧭 2027 system · 5 horizons</span><button class="link" data-act="hzHelp">How it works</button></h2>' +
+    row('📅', 'Year · goal cards', yState, yDet, '<button class="link" style="margin-top:4px" data-act="addGoal">+ Goal card</button>') +
+    row('🧗', 'Quarter · premortem', qState, qDet, '<button class="link" style="margin-top:4px" data-act="premortem">' + (pm.length ? 'Open premortem' : 'Run the premortem') + ' →</button>') +
+    row('🔁', 'Month · one 30-day habit', mState, mDet, mBtn || '<button class="link" style="margin-top:4px" data-act="openSettings" data-s="habits">Choose focus habit →</button>') +
+    row('🗓️', 'Week · review', wState, wDet, '<button class="link" style="margin-top:4px" data-act="weekReview">' + (rv ? 'Edit review' : 'Do the weekly review') + ' →</button>') +
+    row('☀️', 'Day · never miss twice', dState, dDet) +
+    '<div class="fs" data-act="futureSelf"><span class="tiny muted">You overestimate 1 year and underestimate 10.</span><div class="small" style="margin-top:3px">' + (S().FutureSelf ? '🔭 <i>“' + esc(S().FutureSelf) + '”</i>' : '🔭 <b>Write a note from your 2037 self</b>: the person counting on what you do today.') + '</div></div></div>';
+}
+
+function goalCardHtml(g){
+  const left = g.TargetDate ? daysBetween(today(), g.TargetDate) : null, df = DIFF[g.Difficulty];
+  return '<div class="goal gc"><div class="row between"><b style="font-size:14px" data-act="editGoal" data-id="' + g.ID + '">' + esc(g.Title) + '</b><span class="pill ' + (left != null && left < 0 ? 'bad' : '') + '">' + (left == null ? '' : left < 0 ? Math.abs(left) + 'd late' : left + 'd') + '</span></div>' +
+    '<div class="gl"><span class="tag ' + (df ? df[0] : '') + '">' + (df ? esc(g.Difficulty) : 'difficulty?') + '</span>' + (g.Milestone ? '<span class="tiny muted">🪜 ' + esc(g.Milestone) + '</span>' : '') + '</div>' +
+    (g.Why ? '<div class="tiny" style="margin:4px 0 0"><u>Why:</u> ' + esc(g.Why) + '</div>' : '<div class="tiny bad" style="margin-top:4px">No “why” yet: you will need it on the first hard week.</div>') +
+    (g.Feeling ? '<div class="tiny muted" style="margin-top:2px">💭 ' + esc(g.Feeling) + '</div>' : '') +
+    '<div class="row" style="margin-top:6px"><input type="range" min="0" max="100" step="5" value="' + num(g.Progress) + '" data-chg="goalProg" data-id="' + g.ID + '" class="grow"><b class="small" style="width:38px;text-align:right">' + num(g.Progress) + '%</b></div></div>';
+}
+function goalsCard(){
+  const gs = actGoals(), fg = gs.filter(g => g.Funded === 'Yes'), pk = gs.filter(g => g.Funded !== 'Yes');
+  return '<div class="card"><h2><span class="t">🏁 Goal cards <span class="pill ' + (fg.length > MAXF ? 'bad' : fg.length >= 3 ? 'good' : 'amber') + '">' + fg.length + '/' + MAXF + ' funded</span></span><button class="link" data-act="addGoal">+ Goal card</button></h2>' +
+    (fg.length ? fg.map(goalCardHtml).join('') : '<div class="empty">Fund your top 3–5 goals. Everything else is off the table for this year.</div>') +
+    (pk.length ? '<details class="parked"><summary class="small muted">Parked · ' + pk.length + ' (not funded this year)</summary>' + pk.map(g => '<div class="row between" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="small" data-act="editGoal" data-id="' + g.ID + '">' + esc(g.Title) + (g.Difficulty ? ' <span class="tiny muted">· ' + esc(g.Difficulty) + '</span>' : '') + '</span><button class="btn ghost sm" data-act="fundGoal" data-id="' + g.ID + '">Fund</button></div>').join('') + '</details>' : '') + '</div>';
+}
+function goalForm(g){
+  form(g.ID ? 'Edit goal card' : 'New goal card', [
+    {name: 'Title', label: '1 · What you want (specific)', value: g.Title, req: true, ph: 'e.g. Pass AUD by 30 Jun 2027'},
+    {name: 'Difficulty', label: '2 · How hard is it?', type: 'select', options: [['Hard', 'Hard: forces me to change something ✓'], ['Easy', 'Easy: I would hit it anyway'], ['Impossible', 'Impossible this year / outside my control']], value: g.Difficulty || 'Hard'},
+    {name: 'Why', label: '3 · Why you really want it (the meaning, not the means)', type: 'textarea', value: g.Why, req: true, ph: 'e.g. Freedom to move my family to the USA on my own merit'},
+    {name: 'Feeling', label: '4 · How you hope to feel when you get there', value: g.Feeling, ph: 'e.g. Proud, calm, finally free of the EMI pressure'},
+    {name: 'Milestone', label: 'First milestone this year (for moonshots)', value: g.Milestone, ph: 'e.g. Licence application filed'},
+    {name: 'TargetDate', label: 'Target date', type: 'date', value: g.TargetDate},
+    {name: 'Funded', label: 'Fund it this year?', type: 'select', options: [['Yes', 'Funded: one of my top ' + MAXF], ['No', 'Parked: not this year']], value: g.Funded || (fundedGoals().length < MAXF ? 'Yes' : 'No')},
+    {name: 'Status', label: 'Status', type: 'select', options: ['Active', 'Achieved', 'Paused', 'Dropped'], value: g.Status || 'Active'}],
+  o => {
+    const others = fundedGoals().filter(x => x.ID !== g.ID).length;
+    if (o.Funded === 'Yes' && o.Status === 'Active' && others >= MAXF) { o.Funded = 'No'; toast('Board rule: only ' + MAXF + ' funded. Saved as parked: park another goal first.'); }
+    else if (o.Difficulty === 'Easy') toast('Easy goals get boring. Raise it until it forces a change.');
+    else if (o.Difficulty === 'Impossible') toast(o.Milestone ? 'Good: this year is about the first milestone.' : 'Break it down: add the first milestone you can reach this year.');
+    put('Goals', {ID: g.ID, Category: g.Category || 'CPA', Progress: g.Progress || 0, ...o});
+    if (o.Status === 'Achieved') confetti(innerWidth / 2, innerHeight / 3, 160, true);
+  }, g.ID ? {onDelete: () => drop('Goals', g.ID), sub: 'Write it like a board pitch: four honest lines.'} : {sub: 'Write it like a board pitch: four honest lines.'});
+}
+
+function premortemSheet(){
+  const t = today(), q = qKey(t), rows = premQ(), gname = id => (D.Goals.find(g => g.ID === id) || {}).Title || 'General';
+  const TY = {Internal: '🧠', Behaviour: '🔁', External: '🌍'};
+  sheet('<h3>🧗 ' + q + ' premortem</h3><div class="small muted">It is <b>' + fmtD(qEnd(t), {weekday: 'long', day: 'numeric', month: 'long'}) + '</b>. Every goal for this quarter failed badly. Write down why: every inner, habit and outside reason. A fear with a name gets a plan.</div>' +
+    (rows.length ? rows.map(p => '<div class="pm"><div class="row between"><span class="tiny muted">' + (TY[p.Type] || '•') + ' ' + esc(p.Type || '') + ' · ' + esc(gname(p.GoalID)) + '</span><button class="xbtn" data-act="pmEdit" data-id="' + p.ID + '">edit</button></div><div class="small"><b>Fear:</b> ' + esc(p.Fear) + '</div>' +
+      (p.IfThen ? '<div class="small good">↳ ' + esc(p.IfThen) + '</div>' : '<div class="small bad">↳ No If–Then plan yet</div>') + '</div>').join('') : '<div class="empty">No fears named yet. Start with the one you least want to admit.</div>') +
+    '<div class="foot"><button class="btn ghost" onclick="closeSheet()">Close</button><button class="btn" data-act="pmAdd">+ Name a fear</button></div>');
+}
+function pmForm(p){
+  const opts = [['', 'General']].concat(fundedGoals().map(g => [g.ID, g.Title]));
+  form(p.ID ? 'Edit fear' : 'Name a fear · ' + qKey(today()), [
+    {name: 'GoalID', label: 'Which goal does it threaten?', type: 'select', options: opts, value: p.GoalID || ''},
+    {name: 'Fear', label: 'Why did it fail? (be specific)', type: 'textarea', value: p.Fear, req: true, ph: 'e.g. Office month-end close ate my weekday evenings'},
+    {name: 'Type', label: 'Type of risk', type: 'select', options: [['Internal', '🧠 Internal (fear, doubt, energy)'], ['Behaviour', '🔁 Behaviour (habit, phone, sleep)'], ['External', '🌍 External (work, family, health)']], value: p.Type || 'Behaviour'},
+    {name: 'IfThen', label: 'If–Then plan', value: p.IfThen, ph: 'If month-end runs late, then I do 25 MCQs at 6:00 AM instead of 9 PM'}],
+  o => { if (o.IfThen && !/^if\b/i.test(o.IfThen)) o.IfThen = 'If ' + o.IfThen; put('Premortem', {ID: p.ID, Quarter: p.Quarter || qKey(today()), Status: p.Status || 'Open', ...o}, true); setTimeout(premortemSheet, 80); render(); },
+  p.ID ? {onDelete: () => { drop('Premortem', p.ID); setTimeout(premortemSheet, 80); }} : {});
+}
+
+function weekReviewSheet(){
+  const t = today(), wk = wkKey(t), from = addDays(t, -6), rv = reviewThisWeek() || {};
+  const days = [...Array(7)].map((_, i) => addDays(from, i));
+  const bs = D.Plan.filter(b => b.Date >= from && b.Date <= t), done = bs.filter(b => b.Done === 'Yes').length;
+  const hs = D.Habits.filter(h => h.Active !== 'No' && D.HabitLog.some(l => l.HabitID === h.ID && l.Date >= addDays(t, -21)));
+  const first = id => D.HabitLog.filter(l => l.HabitID === id).map(l => l.Date).sort()[0] || t;
+  const twice = hs.filter(h => days.some((d, i) => i > 0 && days[i - 1] > first(h.ID) && !hOn(h.ID, d) && !hOn(h.ID, days[i - 1])));
+  const score = bs.length ? Math.round(done / bs.length * 100) : '';
+  const auto = twice.length ? twice.map(h => h.Name).join(', ') : '';
+  form('🗓️ Weekly review · week of ' + fmtD(wk, {day: 'numeric', month: 'short'}), [
+    {name: 'Committed', label: '1 · What did I commit to? (' + done + ' of ' + bs.length + ' plan blocks done' + (score !== '' ? ' · ' + score + '%' : '') + ')', type: 'textarea', value: rv.Committed, req: true},
+    {name: 'MissedTwice', label: '2 · What did I miss twice?' + (auto ? ' (auto: ' + esc(auto) + ')' : ''), type: 'textarea', value: rv.MissedTwice || auto},
+    {name: 'Change', label: '3 · What needs to change? (one rule)', type: 'textarea', value: rv.Change, req: true, ph: 'Too much work, or right path and just needs time?'}],
+  o => { put('Reviews', {ID: rv.ID, Week: wk, Score: score, ...o}); toast('Week reviewed ✅ Never miss twice.'); },
+  {sub: '15 minutes, honest. A habit doesn’t die the day you miss. It dies the day after.', ok: 'Save review'});
+}
+
+function habitForm(h){
+  const opts = [['', '—']].concat(fundedGoals().map(g => [g.ID, g.Title]));
+  form('Edit habit', [
+    {name: 'Name', label: 'Habit', value: h.Name, req: true}, {name: 'Icon', label: 'Emoji', value: h.Icon},
+    {name: 'Mini', label: 'Worst-day mini version (set it now, while rested)', value: h.Mini, ph: 'e.g. 10 MCQs instead of 50 · 5-min walk · 1 page'},
+    {name: 'Focus', label: 'This month’s 30-day focus habit?', type: 'select', options: [['No', 'No'], ['Yes', 'Yes: my ONE focus for 30 days']], value: h.Focus === 'Yes' ? 'Yes' : 'No'},
+    {name: 'GoalID', label: 'Which funded goal does it serve?', type: 'select', options: opts, value: h.GoalID || ''}],
+  o => {
+    if (o.Focus === 'Yes') { D.Habits.filter(x => x.Focus === 'Yes' && x.ID !== h.ID).forEach(x => put('Habits', {ID: x.ID, Focus: 'No'}, true)); if (h.Focus !== 'Yes') { o.FocusStart = today(); o.Decision = ''; } }
+    put('Habits', {ID: h.ID, ...o}, true); settingsSheet('habits'); render();
+    if (o.Focus === 'Yes' && h.Focus !== 'Yes') toast('🎯 Day 1 of 30. Make it enjoyable and reward it.');
+  });
+}
+
+const HZ_A = {
+  premortem: () => premortemSheet(),
+  pmAdd: () => pmForm({}),
+  pmEdit: d => pmForm((D.Premortem || []).find(p => p.ID === d.id) || {}),
+  weekReview: () => weekReviewSheet(),
+  editHabit: d => habitForm(D.Habits.find(h => h.ID === d.id)),
+  habitMini: (d, el) => { const dt = DATE || today(), id = 'h' + ymd(dt) + d.id, ex = D.HabitLog.find(l => l.ID === id || (l.Date === dt && l.HabitID === d.id));
+    if (ex && ex.Mini === 'Yes') { drop('HabitLog', ex.ID); return; }
+    put('HabitLog', {ID: ex ? ex.ID : id, Date: dt, HabitID: d.id, Mini: 'Yes'}); const r = el.getBoundingClientRect(); confetti(r.left + 10, r.top + 8, 10); toast('Mini version counts. Streak protected 🛡️'); },
+  fundGoal: d => { if (fundedGoals().length >= MAXF) return toast('Board rule: max ' + MAXF + ' funded. Park one first.'); put('Goals', {ID: d.id, Funded: 'Yes'}); toast('Funded ✅'); },
+  fhDecide: d => { const h = D.Habits.find(x => x.ID === d.id);
+    if (d.v === 'Keep') { put('Habits', {ID: h.ID, Focus: 'Done', Decision: 'Keep'}); toast('🏆 ' + h.Name + ' is now your default. Pick next month’s focus.'); setTimeout(() => settingsSheet('habits'), 600); }
+    if (d.v === 'Adjust') { put('Habits', {ID: h.ID, FocusStart: today(), Decision: 'Adjust'}, true); habitForm(D.Habits.find(x => x.ID === d.id)); toast('Adjust it, then run another 30 days'); }
+    if (d.v === 'Replace') { put('Habits', {ID: h.ID, Focus: 'No', Decision: 'Replace'}); toast('Replaced. Choose a habit that fixes your biggest fear.'); setTimeout(() => settingsSheet('habits'), 600); } },
+  futureSelf: () => form('🔭 Note from your 2037 self', [{name: 'v', label: 'What would 10-years-older you thank you for doing today?', type: 'textarea', value: S().FutureSelf, ph: 'e.g. You kept going when FAR felt impossible. Now we live in the USA as a licensed CPA.'}],
+    o => { setting('FutureSelf', o.v); render(); }),
+  hzHelp: () => sheet('<h3>🧭 The 5-horizon system</h3><div class="small" style="line-height:1.65">' +
+    '<p><b>📅 Year · goal cards.</b> One card per goal: what, how hard, why, how it will feel. Easy goals → raise them. Impossible ones → cut to the first milestone. Then act like a board: <b>fund only 3–5</b>, park the rest.</p>' +
+    '<p><b>🧗 Quarter · premortem.</b> On day 1, imagine the last day of the quarter and that everything failed. Name every inner, habit and outside reason, then write an <b>If–Then</b> for each.</p>' +
+    '<p><b>🔁 Month · one habit.</b> Pick the single habit that fixes your biggest fear. Run it 30 days (habits take 18–254 days, 66 on average). Reward it, make it enjoyable. On day 30: keep, adjust or replace.</p>' +
+    '<p><b>🗓️ Week · review.</b> Sunday, 15 minutes: what did I commit to, what did I miss twice, what changes? A habit doesn’t die on the day you miss. It dies the day after. <b>Never miss twice.</b></p>' +
+    '<p><b>☀️ Day · mini version.</b> On your worst day, shrink the habit, never skip it: 10 MCQs, not 50. Keep cheap dopamine (reels, scrolling) out of reach so the expensive kind (finished chapters) wins.</p>' +
+    '<p class="muted">Planning prompts switch on from ' + fmtD(PLAN_FROM(), {day: 'numeric', month: 'short', year: 'numeric'}) + ', after FAR. Day-level habits work now.</p></div><div class="foot"><button class="btn" onclick="closeSheet()">Got it</button></div>')
+};
+Object.assign(A, HZ_A);
+
+/* habits card v6: never-miss-twice warning, worst-day mini version, 30-day focus badge */
+function habitsCard(date){
+  const hs = D.Habits.filter(h => h.Active !== 'No').sort((a, b) => (b.Focus === 'Yes') - (a.Focus === 'Yes') || num(a.Order) - num(b.Order));
+  if (!hs.length) return '';
+  const isT = date === today(), n = hs.filter(h => hOn(h.ID, date)).length, fi = focusInfo(focusHabit());
+  const risk = isT ? hs.filter(h => nmt(h, date) !== 'ok') : [];
+  return '<div class="card"><h2><span class="t">🌱 Daily habits <span class="pill ' + (n === hs.length ? 'good' : '') + '">' + n + '/' + hs.length + '</span></span><button class="link" data-act="openSettings" data-s="habits">Edit</button></h2>' +
+    (risk.length ? '<div class="nmt">⚠️ <b>Don’t miss twice:</b> ' + risk.map(h => esc(h.Name)).join(', ') + '</div>' : '') +
+    '<div class="habits">' + hs.map(h => { const st = isT ? nmt(h, date) : 'ok', mini = hMini(h.ID, date);
+      return '<span class="hbw"><button class="hb ' + (hOn(h.ID, date) ? 'on' : '') + (st !== 'ok' ? ' risk' : '') + '" data-act="habit" data-id="' + h.ID + '"><span class="i">' + esc(h.Icon || '•') + '</span>' + esc(h.Name) + (mini ? ' <span class="tiny">½</span>' : '') +
+        (h.Focus === 'Yes' && fi ? '<span class="fb">' + Math.min(fi.day, 30) + '/30</span>' : '') + '</button>' +
+        (h.Mini && !hOn(h.ID, date) ? '<button class="hm" data-act="habitMini" data-id="' + h.ID + '" title="Worst-day version: ' + esc(h.Mini) + '">½ ' + esc(h.Mini) + '</button>' : '') + '</span>'; }).join('') + '</div>' +
+    (isT && hs.some(h => h.Mini) ? '<div class="tiny muted" style="margin-top:8px">Bad day? Tap the ½ mini version. Shrink it, never skip it.</div>' : isT ? '<div class="tiny muted" style="margin-top:8px">Set a worst-day mini version for each habit in <button class="link tiny" data-act="openSettings" data-s="habits">Edit</button>.</div>' : '') + '</div>';
+}
+
+/* coach v6: extra nudges from the horizon system, kept to the top 2 */
+function hzNudges(){
+  const t = today(), out = [], hs = D.Habits.filter(h => h.Active !== 'No');
+  const tw = hs.filter(h => nmt(h, t) === 'twice'), rk = hs.filter(h => nmt(h, t) === 'risk');
+  if (tw.length) out.push(['⛔', '#FDE8E8', '#9B1C1C', 'Missed twice: ' + esc(tw[0].Name), 'Restart today' + (tw[0].Mini ? ' with the mini version: ' + esc(tw[0].Mini) : ', even a tiny version')]);
+  else if (rk.length) out.push(['⚠️', '#FDF0DC', '#8A5300', 'Don’t miss twice: ' + esc(rk[0].Name), 'Missed yesterday. Today decides if the habit lives']);
+  if (planLive()) {
+    const dw = new Date().getDay();
+    if (!reviewThisWeek() && (dw === 0 || dw === 1)) out.push(['🗓️', '#E8EEF9', '#1E3F80', 'Weekly review due', '15 min: committed · missed twice · one change']);
+    if (!premQ().length && daysBetween(qStart(t), t) <= 14) out.push(['🧗', '#E8EEF9', '#1E3F80', qKey(t) + ' premortem not done', 'Imagine the quarter failed. Name every fear']);
+    if (!fundedGoals().length) out.push(['📅', '#FDF0DC', '#8A5300', 'No goals funded for the year', 'Write goal cards, fund only 3–5']);
+    const fh = focusHabit(), fi = focusInfo(fh);
+    if (!fh) out.push(['🔁', '#FDF0DC', '#8A5300', 'No 30-day focus habit', 'Pick ONE habit that fixes your biggest fear']);
+    else if (fi && fi.due && !fh.Decision) out.push(['🔁', '#E3F1E8', '#1E6B3F', 'Day 30 of ' + esc(fh.Name), 'Keep, adjust or replace it']);
+  }
+  return out.slice(0, 2);
+}
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
