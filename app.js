@@ -23,7 +23,7 @@ const cpaRows = () => [...D.CPA].sort((a, b) => num(a.Order) - num(b.Order));
 const waiting = () => cpaRows().filter(isSat);
 function nextExam(){          // a section that is passed or already sat never blocks the next one
   const t = today(), open = cpaRows().filter(c => c.Status !== 'Passed' && !isSat(c));
-  return open.filter(c => c.TargetDate && c.TargetDate >= t).sort((a, b) => a.TargetDate.localeCompare(b.TargetDate))[0] || open.find(c => c.Status === 'Studying') || open[0];
+  return open.find(c=>c.Section==="AUD" && c.Status==="Studying" && june8()) || open.filter(c => c.TargetDate && c.TargetDate >= t).sort((a, b) => a.TargetDate.localeCompare(b.TargetDate))[0] || open.find(c => c.Status === 'Studying') || open[0];
 }
 const secOf = () => (nextExam() || waiting()[0] || D.CPA[0] || {Section: 'AUD'}).Section;
 function startOf(nx){         // first planned day of this exam, after the last exam that was sat
@@ -52,7 +52,7 @@ function readiness(sec){
 const windowOf = code => { const ds = D.Plan.filter(p => new RegExp('Learn\\s+' + code + '\\b').test(p.Block)).map(p => p.Date).sort(); return ds.length ? [ds[0], ds[ds.length - 1]] : null; };
 
 /* ───────── shell ───────── */
-const TABS = [['today', 'Today'], ['exam', 'Exam'], ['path', 'Path']];
+const TABS = [['today', 'Today'], ['exam', 'Exam'], ['insights','Insights'],['path','Path'],['money','Money'],['assistant','Assistant']];
 if (!TABS.some(x => x[0] === TAB)) TAB = 'today';
 function render(){
   if (!D) return;
@@ -62,14 +62,14 @@ function render(){
   const late = BK && (BK.backupError || (BK.hoursSince != null && BK.hoursSince > 36) || !BK.lastBackup);
   const bw = late ? '<div class="card row between"><div class="grow"><b>Daily backup needs attention</b><div class="small muted">' + (BK.backupError ? 'Google Drive permission is missing.' : BK.lastBackup ? 'Last backup was ' + BK.hoursSince + ' hours ago.' : 'No backup has been made yet.') + ' Your data is safe in your Google Sheet.</div></div><button class="btn sm" data-act="backupFix">Back up now</button></div>' : '';
   const y = window.scrollY, same = render._tab === TAB;
-  document.getElementById('main').innerHTML = '<div class="page">' + bw + ({today: vToday, exam: vExam, path: vPath})[TAB]() + '</div>';
+  document.getElementById('main').innerHTML = '<div class="page">' + bw + ({today: vToday, exam: vExam, path: vPath, insights:insights8,money:money8,assistant:ask8})[TAB]() + '</div>';
   window.scrollTo(0, same ? y : 0); render._tab = TAB;
 }
 
 /* ═════════ TODAY ═════════ */
 function vToday(){
   const date = DATE || today();
-  return scoreCard() + roadCard(date) + '<div class="split"><section class="card wide" aria-labelledby="dayh">' + dayCard(date) + '</section>' + datesCard() + '</div>' + habitsRow(date);
+  return scoreCard() + home8(date) + '<div class="split"><section class="card wide" aria-labelledby="dayh">' + dayCard(date) + '</section>' + target8() + '</div>' + habitsRow(date) + (june8()&&!exact8()?'<details class="vbox"><summary>Original study timeline · before June revision</summary>'+roadCard(date)+'</details>':'');
 }
 function scoreCard(){          // on score day the app asks one question and moves the plan on
   const w = waiting().find(c => { const d = scoreDate(c.Section); return d && d <= today(); });
@@ -165,8 +165,8 @@ function vExam(){
   const rows = R.core.map(r => { const w = windowOf(r.Code), on = w && w[0] <= t && w[1] >= t, late = w && w[1] < t && r.ma == null;
     return '<tr class="' + (on ? 'on' : '') + '"><th scope="row">' + esc(r.Code.split('-')[1] + ' ' + r.Name) + '<span class="mw">' + (w ? dm(w[0]) + ' to ' + dm(w[1]) : '') + '</span></th><td class="w ' + (late ? 'bad' : on ? '' : 'muted') + '">' + (w ? on ? 'Now, to ' + dm(w[1]) : dm(w[0]) + ' to ' + dm(w[1]) : '–') + '</td><td class="num' + (late ? ' bad' : col(r.ma, R.tM)) + '">' + (late ? 'Not logged' : p(r.ma)) + '</td><td class="num' + (late ? ' bad' : col(r.sa, R.tS)) + '">' + (late ? 'Not logged' : p(r.sa)) + '</td><td class="num">' + (r.ma == null ? '–' : num(r.MCQFlagged)) + '</td></tr>'; }).join('');
   const parked = cpaRows().filter(c => c.ID !== (nx || {}).ID && (isSat(c) || c.Status === 'Passed' || /^Failed/.test(c.Status)));
-  return '<div class="hero"><div><h1 class="title" style="font-size:clamp(28px,3.6vw,40px)">' + (has ? esc(sec) + ' readiness is ' + Math.round(R.score) + '%, target ' + Math.round(R.target) + '%' : esc(sec) + ' readiness starts at your first score') + '</h1><p class="sub">' +
-      (has ? 'MCQ ' + p(R.mAcc) + ', TBS ' + p(R.sAcc) + ', ' + R.flagged + ' flagged.' + (R.weak ? ' Study next: ' + esc(R.weak.Code + ' ' + R.weak.Name) + '.' : '') : 'Add your ' + esc(S().ReviewCourse || 'Miles') + ' numbers after each chapter. One readiness figure appears here, and nowhere else.') + '</p></div><button class="btn" data-act="log" data-k="Miles">' + (has || !first ? 'Update numbers' : 'Add ' + esc(first.Code) + ' numbers') + '</button></div>' +
+  return stats8() + '<div class="hero"><div><h1 class="title" style="font-size:clamp(28px,3.6vw,40px)">' + (has ? esc(sec) + ' practice average is ' + Math.round(R.score) + '%, target ' + Math.round(R.target) + '%' : esc(sec) + ' readiness starts at your first score') + '</h1><p class="sub">' +
+      (has ? 'MCQ ' + p(R.mAcc) + ', TBS ' + p(R.sAcc) + ', ' + R.flagged + ' flagged.' + (R.weak ? ' Study next: ' + esc(R.weak.Code + ' ' + R.weak.Name) + '.' : '') : 'Add your ' + esc(S().ReviewCourse || 'Miles') + ' numbers after each chapter. Coverage and closed-book mocks are tracked separately.') + '</p></div><button class="btn" data-act="log" data-k="Miles">' + (has || !first ? 'Update numbers' : 'Add ' + esc(first.Code) + ' numbers') + '</button></div>' +
     '<div class="split" style="align-items:flex-start"><section class="wide"><h2 class="h" style="margin-bottom:12px">Chapters</h2>' + (rows ? '<div class="tw"><table class="chap"><thead><tr><th scope="col">Chapter</th><th scope="col" class="w">Study window</th><th scope="col" class="num">MCQ, need ' + R.tM + '</th><th scope="col" class="num">TBS, need ' + R.tS + '</th><th scope="col" class="num">Flagged</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="empty">No ' + esc(sec) + ' chapters in your sheet yet.</p>') + '</section>' + mockCard(sec) + '</div>' +
     '<div class="split">' + mistakesCard(sec) + (parked.length ? '<section class="half card"><h2 class="h">Other sections</h2>' + parked.map(c => { const sd = scoreDate(c.Section);
       return '<div class="item row between"><div class="grow"><b style="font-weight:600">' + esc(c.Section) + (c.Status === 'Passed' ? ' passed' + (c.Score ? ' with ' + esc(c.Score) : '') : isSat(c) ? ' is parked' + (sd ? ' until ' + fmtD(sd, {day: 'numeric', month: 'long'}) : '') : ' needs a retake') + '</b><div class="small muted">' + (isSat(c) ? 'Scores and flagged questions are kept. A fail brings them back.' : 'All its data is kept.') + '</div></div><div class="row"><button class="btn ghost sm" data-act="secData" data-s="' + esc(c.Section) + '">View data</button><button class="btn ghost sm" data-act="editSection" data-id="' + c.ID + '">Edit</button></div></div>'; }).join('') + '</section>' : '') + '</div>';
@@ -174,7 +174,7 @@ function vExam(){
 function mockCard(sec){
   const R = readiness(sec), t = today(), own = R.mocks.filter(isFull), src = own.length ? own : cpaRows().filter(isSat).flatMap(c => readiness(c.Section).mocks.filter(isFull));
   const last = src.slice(own.length ? -4 : -2), help = last.some(withHelp);
-  const gates = D.Plan.filter(p => /\bmock\s*\d\b/i.test(p.Block) && !/review/i.test(p.Block) && p.Date >= startOf(nextExam())).sort((a, b) => a.Date.localeCompare(b.Date)).map(p => { const n = p.Block.match(/mock\s*(\d)/i)[1], src_ = p.Block + ' ' + D.Tasks.filter(x => x.DueDate === p.Date && /mock/i.test(x.Title)).map(x => x.Title).join(' '), g = (src_.match(/(\d{2})%\+/) || [])[1]; return {n, d: p.Date, g, got: own.find(m => Math.abs(daysBetween(m.Date, p.Date)) <= 2 && !withHelp(m))}; });
+  const gates = june8() ? [] : D.Plan.filter(p => /\bmock\s*\d\b/i.test(p.Block) && !/review/i.test(p.Block) && p.Date >= startOf(nextExam())).sort((a, b) => a.Date.localeCompare(b.Date)).map(p => { const n = p.Block.match(/mock\s*(\d)/i)[1], src_ = p.Block + ' ' + D.Tasks.filter(x => x.DueDate === p.Date && /mock/i.test(x.Title)).map(x => x.Title).join(' '), g = (src_.match(/(\d{2})%\+/) || [])[1]; return {n, d: p.Date, g, got: own.find(m => Math.abs(daysBetween(m.Date, p.Date)) <= 2 && !withHelp(m))}; });
   return '<section class="side deep"><h2 class="h">Only <span style="white-space:nowrap">closed-book</span> mocks count</h2>' + (last.length ? '<p class="muted small" style="margin:8px 0 0">' + (own.length ? 'Your latest ' + esc(sec) + ' mocks.' : 'Your last FAR mocks'.replace('FAR', esc(last[0].Section)) + (help ? ' show why. A score with help is practice, not proof.' : '.')) + '</p><div class="mbars">' +
       last.map(m => '<div class="' + (withHelp(m) ? 'help' : '') + '"><b>' + Math.round(num(m.Score)) + '%</b><i style="height:' + Math.round(num(m.Score) * 1.25) + 'px"></i></div>').join('') + '</div><div class="mlab">' + last.map(m => '<div class="' + (withHelp(m) ? 'muted' : '') + '">' + dm(m.Date) + ', ' + (withHelp(m) ? 'with help' : 'closed book') + '</div>').join('') + '</div>' : '<p class="muted">No full mock logged yet.</p>') +
     (gates.length ? '<h3 class="h3" style="margin-top:20px">' + esc(sec) + ' gates</h3>' + gates.map(g => '<div class="gate"><span>Mock ' + g.n + ', ' + dm(g.d) + '</span><span class="' + (g.got && g.g && num(g.got.Score) < +g.g ? 'bad' : '') + '">' + (g.got ? Math.round(num(g.got.Score)) + '%' + (g.g ? ' of ' + g.g + '%' : '') : g.d < t ? 'Not logged' : g.g ? g.g + '% or more' : 'First true score') + '</span></div>').join('') : '') +
@@ -194,12 +194,12 @@ function sectionSheet(sec){
 /* ═════════ PATH ═════════ */
 function vPath(){
   const s = S();
-  return '<h1 class="title">' + esc((s.WhyCPA || 'Your route').replace(/\.$/, '')) + '</h1>' + routeCard() + '<div class="split">' + goalsCard() + reviewCard() + '</div>' + routineCard() + '<div class="split" style="align-items:flex-start">' + tasksCard() + notesCard() + '</div>';
+  return career8() + '<h1 class="title">' + esc((s.WhyCPA || 'Your route').replace(/\.$/, '')) + '</h1>' + routeCard() + '<div class="split">' + goalsCard() + reviewCard() + '</div>' + routineCard() + '<div class="split" style="align-items:flex-start">' + tasksCard() + notesCard() + '</div>';
 }
 function routeCard(){
   const t = today(), nx = nextExam(), items = [];
   waiting().forEach(c => items.push({d: scoreDate(c.Section) || c.TargetDate, t: c.Section + ' score', s: 'Sat ' + dm(c.TargetDate) + ', waiting', k: 'ex wait', a: 'editSection', id: c.ID}));
-  cpaRows().filter(c => c.TargetDate && c.TargetDate >= t && !isSat(c) && c.Status !== 'Passed').forEach(c => items.push({d: c.TargetDate, t: c.Section + ' exam', s: nx && c.ID === nx.ID ? 'Studying now' : c.Status, k: 'ex' + (nx && c.ID === nx.ID ? ' cur' : ''), a: 'editSection', id: c.ID}));
+  cpaRows().filter(c => !(june8() && c.Section==='AUD') && c.TargetDate && c.TargetDate >= t && !isSat(c) && c.Status !== 'Passed').forEach(c => items.push({d: c.TargetDate, t: c.Section + ' exam', s: nx && c.ID === nx.ID ? 'Studying now' : c.Status, k: 'ex' + (nx && c.ID === nx.ID ? ' cur' : ''), a: 'editSection', id: c.ID}));
   D.Milestones.filter(m => m.Date >= t && !/score/i.test(m.Title) && !items.some(i => i.d === m.Date && /exam/i.test(m.Title))).forEach(m => { const tent = /\(tentative\)/i.test(m.Title);
     items.push({d: m.Date, t: m.Title.replace(/\s*\((tentative|April)\)/i, ''), s: tent ? 'Tentative' : String(m.Note || '').split(/\.\s|—/)[0].slice(0, 60), k: /exam/i.test(m.Title) ? 'ex' : '', a: 'editMilestone', id: m.ID}); });
   items.sort((a, b) => a.d.localeCompare(b.d));
@@ -310,4 +310,3 @@ function goalForm(g){
     {name: 'Category', label: 'Area', type: 'select', options: ['CPA', 'Career', 'Family', 'Health', 'Finance', 'Discipline', 'Self-growth'], value: g.Category || 'CPA'}, {name: 'Funded', label: 'Main goal this year?', type: 'select', options: [['Yes', 'Yes, one of my main goals'], ['No', 'Not now']], value: g.Funded === 'Yes' ? 'Yes' : 'No'}, {name: 'Status', label: 'Status', type: 'select', options: ['Active', 'Achieved', 'Paused', 'Dropped'], value: g.Status || 'Active'}],
   o => { if (o.Funded === 'Yes' && D.Goals.filter(x => x.ID !== g.ID && x.Status === 'Active' && x.Funded === 'Yes').length >= 5) { o.Funded = 'No'; toast('Five main goals is the limit. Saved under other goals'); } put('Goals', {ID: g.ID, Progress: g.Progress || 0, ...o}); }, g.ID ? {onDelete: () => drop('Goals', g.ID)} : {});
 }
-start();
